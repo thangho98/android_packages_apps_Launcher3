@@ -296,7 +296,8 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
         DeviceProfile deviceProfile = mActivityContext.getDeviceProfile();
         int availableWidth = deviceProfile.getDeviceProperties().getWidthPx();
         if (mActivityContext.isPcMode()) {
-            availableWidth -= dpToPx(PcModeUtils.CONTROLS_WIDTH_DP, mActivityContext);
+            availableWidth -= dpToPx(PcModeUtils.CONTROLS_WIDTH_DP
+                    + PcModeUtils.LEFT_CONTROLS_WIDTH_DP, mActivityContext);
         }
         int defaultEdgeMargin = getResources().getDimensionPixelSize(
                 deviceProfile.inv.inlineNavButtonsEndSpacing);
@@ -714,7 +715,8 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
 
 
         // Now at theoretical position for recent apps divider.
-        updateRecentsDivider(!recentTasks.isEmpty());
+        // PC mode draws one fixed divider after Start/Search/Desktop instead.
+        updateRecentsDivider(!recentTasks.isEmpty() && !mActivityContext.isPcMode());
         if (getChildAt(mNextViewIndex) == mTaskbarDividerContainer) {
             mNextViewIndex++;
         }
@@ -734,7 +736,7 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
         }
 
         // Recents divider always takes priority.
-        if (!mAddedDividerForRecents) {
+        if (!mAddedDividerForRecents && !mActivityContext.isPcMode()) {
             updateAllAppsDivider();
         }
 
@@ -1456,7 +1458,9 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
         int iconEnd = centerAlignIconEnd;
         if (mActivityContext.isPcMode()) {
             // Physical left, matching Start. Tablet/RTL/external desktop layouts are unchanged.
-            iconEnd = dpToPx(4, mActivityContext) + spaceNeeded;
+            // Leave room after Start for PcModeTaskbarLeftControls.
+            iconEnd = dpToPx(4 + PcModeUtils.LEFT_CONTROLS_WIDTH_DP, mActivityContext)
+                    + spaceNeeded;
         } else if (mShouldTryStartAlign) {
             int startSpacingPx =
                     deviceProfile.getHotseatProfile().getInlineNavButtonsEndSpacingPx();
@@ -1543,6 +1547,9 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
                 int qsbBottom = qsbTop + deviceProfile.getHotseatProfile().getQsbHeight();
                 child.layout(qsbStart, qsbTop, qsbEnd, qsbBottom);
             } else if (child == mAllAppsButtonContainer) {
+                if (mActivityContext.isPcMode()) {
+                    iconEnd -= dpToPx(PcModeUtils.LEFT_CONTROLS_WIDTH_DP, mActivityContext);
+                }
                 iconEnd -= mItemMarginLeftRight;
                 int iconStart = iconEnd - mAllAppsButtonContainer.getSpaceNeeded();
                 child.layout(iconStart, mIconLayoutBounds.top, iconEnd, mIconLayoutBounds.bottom);

@@ -1231,6 +1231,12 @@ constructor(
             desktopMode?.showDesktopApp(taskId, transition, toFrontReason)
         }
 
+    /** Minimizes the desktop task with the given id. */
+    fun minimizeDesktopApp(taskId: Int) =
+        executeWithErrorLog({ "Failed call minimizeDesktopApp" }) {
+            desktopMode?.minimizeDesktopApp(taskId)
+        }
+
     /** Call shell to move to an existing fullscreen task (given by [taskId]) from desktop. */
     @JvmOverloads
     fun moveToFullscreen(

@@ -681,6 +681,17 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
             trayParams.gravity = Gravity.BOTTOM | Gravity.RIGHT;
             trayParams.ignoreInsets = true;
             mDragLayer.addView(controls, trayParams);
+
+            PcModeTaskbarLeftControls leftControls = new PcModeTaskbarLeftControls(this,
+                    mDragLayer.findViewById(R.id.taskbar_view));
+            BaseDragLayer.LayoutParams leftParams = new BaseDragLayer.LayoutParams(
+                    Utilities.dpToPx(PcModeUtils.LEFT_CONTROLS_WIDTH_DP, this),
+                    mDeviceProfile.getTaskbarProfile().getHeight());
+            leftParams.gravity = Gravity.BOTTOM | Gravity.LEFT;
+            // TaskbarView starts Start 4dp from the left and leaves this gap after it.
+            leftParams.leftMargin = Utilities.dpToPx(4 + PcModeUtils.BAR_HEIGHT_DP, this);
+            leftParams.ignoreInsets = true;
+            mDragLayer.addView(leftControls, leftParams);
         }
         // This may not be necessary and can be reverted once we move towards recreating all
         // controllers without re-creating the window
@@ -2300,6 +2311,20 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
             Toast.makeText(this, R.string.activity_not_found, Toast.LENGTH_SHORT)
                     .show();
             Log.e(TAG, "Unable to launch. tag=" + info + " intent=" + intent, e);
+        }
+    }
+
+    /**
+     * PC mode "show desktop": minimizes every visible desktop window so the wallpaper shows.
+     * Tapping an app icon afterwards unminimizes that app's window (native taskbar behavior).
+     */
+    void showPcModeDesktop() {
+        AbstractFloatingView.closeAllOpenViews(this);
+        TaskbarRecentAppsController recentApps = mControllers.taskbarRecentAppsController;
+        for (int taskId : recentApps.getRunningTaskIds()) {
+            if (recentApps.getMinimizedTaskIds().contains(taskId)) continue;
+            UI_HELPER_EXECUTOR.execute(
+                    () -> SystemUiProxy.INSTANCE.get(this).minimizeDesktopApp(taskId));
         }
     }
 

@@ -16,4 +16,6 @@
     <string name="pc_mode_tile_unpin_hint">%1$s\nLong-press to unpin</string>
     <string name="pc_mode_pinned_toast">Pinned %1$s</string>
     <string name="pc_mode_unpinned_toast">Unpinned %1$s</string>
+    <string name="pc_mode_search_button">Search apps</string>
+    <string name="pc_mode_show_desktop">Show desktop (hide all windows)</string>
 </resources>

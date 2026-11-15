@@ -16,6 +16,8 @@ public final class PcModeUtils {
     public static final int BAR_HEIGHT_DP = 44;
     public static final int ICON_SIZE_DP = 28;
     public static final int CONTROLS_WIDTH_DP = 160;
+    /** Search + show-desktop buttons (44dp each) and a divider with 6dp margins, after Start. */
+    public static final int LEFT_CONTROLS_WIDTH_DP = 101;
 
     private PcModeUtils() { }
 

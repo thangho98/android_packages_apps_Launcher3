@@ -15,4 +15,6 @@
     <string name="pc_mode_tile_unpin_hint">%1$s\nGiữ để bỏ ghim</string>
     <string name="pc_mode_pinned_toast">Đã ghim %1$s</string>
     <string name="pc_mode_unpinned_toast">Đã bỏ ghim %1$s</string>
+    <string name="pc_mode_search_button">Tìm ứng dụng</string>
+    <string name="pc_mode_show_desktop">Hiện màn hình nền (ẩn mọi cửa sổ)</string>
 </resources>

@@ -45,7 +45,12 @@ Spec: `SPEC-0.7.7-vs-native.md` (app 0.7.7). Only active when `isPcMode()`.
    running tasks (a pin's task uses its slot, other windows follow in run order). Bar
    drop targets and the native "Pin to taskbar" shortcut are off in PC mode so the
    Home hotseat is never edited; it is unchanged after exit.
-3. Search and show-desktop buttons. Pending.
+3. Left group: `PcModeTaskbarLeftControls` (Search 20dp, Show desktop 20dp, 1x22dp
+   divider; 101dp) sits in a gap TaskbarView leaves right after Start, like the tray it
+   follows the icon row's visibility. Search opens Start with the field focused and IME.
+   Show desktop minimizes every running, non-minimized desktop task through
+   `IDesktopMode.minimizeDesktopApp`; tapping an icon then unminimizes that window.
+   Native All Apps/recents dividers are not added in PC mode.
 4. Tray text/colors. Pending.
 5. Running-app state and long-press menu. Pending.
 
@@ -90,3 +95,7 @@ Stage (b) device checks (append to the list above):
 10. Bar shows the default pins (not the Home dock); pinning/unpinning in Start updates
     it at once; a running unpinned app appears after the pins; dragging an icon does not
     change pins; after exit the Home dock is the same as before entry.
+11. Left side reads Start · Search · Desktop · divider · pins/apps, no extra native
+    divider. Search: Start opens with cursor in the field and the keyboard up. Desktop:
+    with 2-3 windows open all minimize and the wallpaper shows; tapping one icon brings
+    back only that window. Tooltips on hover; touch targets 44dp.
