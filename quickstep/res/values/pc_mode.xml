@@ -18,4 +18,6 @@
     <string name="pc_mode_unpinned_toast">Unpinned %1$s</string>
     <string name="pc_mode_search_button">Search apps</string>
     <string name="pc_mode_show_desktop">Show desktop (hide all windows)</string>
+    <string name="pc_mode_pin">Pin to taskbar</string>
+    <string name="pc_mode_unpin">Unpin</string>
 </resources>

@@ -272,6 +272,8 @@ public class TaskbarPopupController implements TaskbarControllers.LoggableTaskba
             if (shortcut != null) {
                 systemShortcuts.add(0, shortcut);
             }
+        } else if (mContext.isPcMode() && itemInfo.getTargetComponent() != null) {
+            systemShortcuts.add(0, new PcModePinShortcut(context, itemInfo, icon));
         }
 
         container = PopupContainerWithArrow.create(context, /* originalView */ icon,

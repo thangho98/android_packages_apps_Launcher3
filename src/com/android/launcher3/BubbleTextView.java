@@ -394,8 +394,9 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
                 defaultIconSize);
         a.recycle();
 
-        mRunningAppIndicatorHeight =
-                getResources().getDimensionPixelSize(R.dimen.taskbar_running_app_indicator_height);
+        mRunningAppIndicatorHeight = com.android.launcher3.util.PcModeUtils.isEnabled(context)
+                ? Utilities.dpToPx(3, context)
+                : getResources().getDimensionPixelSize(R.dimen.taskbar_running_app_indicator_height);
         mRunningAppIndicatorTopMargin =
                 getResources().getDimensionPixelSize(
                         R.dimen.taskbar_running_app_indicator_top_margin);

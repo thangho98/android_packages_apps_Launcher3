@@ -17,4 +17,6 @@
     <string name="pc_mode_unpinned_toast">Đã bỏ ghim %1$s</string>
     <string name="pc_mode_search_button">Tìm ứng dụng</string>
     <string name="pc_mode_show_desktop">Hiện màn hình nền (ẩn mọi cửa sổ)</string>
+    <string name="pc_mode_pin">Ghim vào thanh tác vụ</string>
+    <string name="pc_mode_unpin">Bỏ ghim</string>
 </resources>

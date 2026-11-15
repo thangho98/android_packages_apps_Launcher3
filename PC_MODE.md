@@ -54,7 +54,18 @@ Spec: `SPEC-0.7.7-vs-native.md` (app 0.7.7). Only active when `isPcMode()`.
 4. Tray (200dp, right-aligned): divider, battery 12sp (`⚡ 84%` while plugged in),
    two-line `TextClock` (`HH:mm` 13sp, `EEE, dd/MM` 10sp dim -> "Th 7, 15/11"), power
    glyph 20dp tinted `system_accent1_200`. Start glyph is accent-tinted too.
-5. Running-app state and long-press menu. Pending.
+5. Running state and long-press menu: kept native, restyled.
+   - Bar order is native (pins, a pin's running task on its slot, then other running
+     apps in run order). Line under the icon: 3dp tall, open window 10dp accent,
+     minimized 5dp `system_neutral2_300`.
+   - Not ported from 0.7.7: the separate "focused" state (20dp line), the 0x2A/0x14
+     background pills, "covered but not minimized" (5dp), apps opened earlier in the
+     session, and second+ windows of a pinned app listed right after it (native
+     multi-instance groups by package; use its window list instead).
+   - Menu: native popup plus "Ghim vào thanh tác vụ"/"Bỏ ghim" (`PcModePinShortcut`,
+     toast like Start). Native already offers app info, new window/manage windows and
+     close. Tap = open or bring to front (0.7.7 "Mở"/"Đưa lên trước"); maximize and
+     back-to-window stay on the window caption rather than this menu.
 
 ## Validation and handoff
 
@@ -103,3 +114,7 @@ Stage (b) device checks (append to the list above):
     back only that window. Tooltips on hover; touch targets 44dp.
 12. Tray: divider, "84%" / "⚡ 84%" when charging (plug/unplug updates), clock "HH:mm"
     over "Th 7, 15/11", accent power button; nothing clipped at large font; Start accent.
+13. Running app: 10dp accent line; minimized (Show desktop or caption): 5dp dim line;
+    closed: none. Long-press a pin: "Bỏ ghim" removes it from bar and Start; long-press
+    a running unpinned app: "Ghim vào thanh tác vụ" adds it; toasts shown; Home dock
+    unchanged. Native Close/App info still work.

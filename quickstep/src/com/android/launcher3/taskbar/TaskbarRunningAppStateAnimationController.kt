@@ -100,19 +100,28 @@ class TaskbarRunningAppStateAnimationController(context: Context) {
     private val runningAnimations = mutableMapOf<BubbleTextView, () -> Unit>()
 
     private val argbEvaluator = ArgbEvaluator()
+    // PC mode (0.7.7): open window 10dp accent line, minimized 5dp dim line.
+    private val isPcMode = (context as? TaskbarActivityContext)?.isPcMode == true
     private val runningLineColor =
-        context.resources.getColor(R.color.taskbar_running_app_indicator_color, context.theme)
+        if (isPcMode) context.getColor(android.R.color.system_accent1_200)
+        else context.resources.getColor(R.color.taskbar_running_app_indicator_color, context.theme)
     private val minimizedLineColor =
-        context.resources.getColor(R.color.taskbar_minimized_app_indicator_color, context.theme)
+        if (isPcMode) context.getColor(android.R.color.system_neutral2_300)
+        else
+            context.resources.getColor(R.color.taskbar_minimized_app_indicator_color, context.theme)
 
     private val runningLineWidth =
-        context.resources
-            .getDimensionPixelSize(R.dimen.taskbar_running_app_indicator_width)
-            .toFloat()
+        if (isPcMode) context.resources.displayMetrics.density * 10f
+        else
+            context.resources
+                .getDimensionPixelSize(R.dimen.taskbar_running_app_indicator_width)
+                .toFloat()
     private val minimizedLineWidth =
-        context.resources
-            .getDimensionPixelSize(R.dimen.taskbar_minimized_app_indicator_width)
-            .toFloat()
+        if (isPcMode) context.resources.displayMetrics.density * 5f
+        else
+            context.resources
+                .getDimensionPixelSize(R.dimen.taskbar_minimized_app_indicator_width)
+                .toFloat()
 
     private val appTranslateYSpring =
         context.resources.getDimensionPixelSize(R.dimen.taskbar_app_translate_y_spring).toFloat()
