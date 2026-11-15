@@ -673,10 +673,14 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
         if (mIsPcMode) {
             PcModeTaskbarControls controls = new PcModeTaskbarControls(this,
                     mDragLayer.findViewById(R.id.taskbar_view));
-            mDragLayer.addView(controls, new FrameLayout.LayoutParams(
+            BaseDragLayer.LayoutParams trayParams = new BaseDragLayer.LayoutParams(
                     Utilities.dpToPx(PcModeUtils.CONTROLS_WIDTH_DP, this),
-                    mDeviceProfile.getTaskbarProfile().getHeight(),
-                    Gravity.BOTTOM | Gravity.RIGHT));
+                    mDeviceProfile.getTaskbarProfile().getHeight());
+            // Avoid LayoutParams conversion dropping gravity; align with the icon row,
+            // which also draws behind system insets.
+            trayParams.gravity = Gravity.BOTTOM | Gravity.RIGHT;
+            trayParams.ignoreInsets = true;
+            mDragLayer.addView(controls, trayParams);
         }
         // This may not be necessary and can be reverted once we move towards recreating all
         // controllers without re-creating the window
