@@ -162,7 +162,10 @@ public class TaskbarDragController extends DragController implements
                             mDragToBubbleController.addBubbleBarDropTargets(this);
                         }));
         if (enableTaskbarDragAndDrop()) {
-            mControllers.taskbarViewDragDropController.addDropTargets(this);
+            // PC mode pins are separate; dropping on the bar must not edit the Home hotseat.
+            if (!mControllers.taskbarActivityContext.isPcMode()) {
+                mControllers.taskbarViewDragDropController.addDropTargets(this);
+            }
             addSystemDragHandler(mExternalSystemDragHandler);
         }
         mTaskbarUiState = taskbarUiState;

@@ -21,6 +21,9 @@ import static com.android.launcher3.LauncherSettings.Favorites.CONTAINER_HOTSEAT
 import static com.android.launcher3.LauncherSettings.Favorites.CONTAINER_HOTSEAT_PREDICTION;
 import static com.android.launcher3.util.Executors.getTaskbarUiThread;
 
+import android.content.ComponentName;
+import android.content.SharedPreferences;
+import android.os.Process;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -37,6 +40,7 @@ import com.android.launcher3.model.BgDataModel;
 import com.android.launcher3.model.data.AppInfo;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.PredictedContainerInfo;
+import com.android.launcher3.model.data.WorkspaceItemInfo;
 import com.android.launcher3.model.data.WorkspaceChangeEvent.AddEvent;
 import com.android.launcher3.model.data.WorkspaceChangeEvent.FullRefresh;
 import com.android.launcher3.model.data.WorkspaceChangeEvent.RemoveEvent;
@@ -45,6 +49,8 @@ import com.android.launcher3.model.data.WorkspaceData;
 import com.android.launcher3.taskbar.TaskbarView.TaskbarLayoutParams;
 import com.android.launcher3.taskbar.customization.util.TaskbarIconContainerLayoutParams;
 import com.android.launcher3.taskbar.handoff.HandoffSuggestion;
+import com.android.launcher3.allapps.AllAppsStore;
+import com.android.launcher3.util.ComponentKey;
 import com.android.launcher3.util.IntSparseArrayMap;
 import com.android.launcher3.util.ItemInfoMatcher;
 import com.android.launcher3.util.LauncherBindableItemsContainer;
@@ -53,7 +59,9 @@ import com.android.launcher3.util.Preconditions;
 import com.android.quickstep.util.GroupTask;
 
 import java.io.PrintWriter;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -78,6 +86,14 @@ public class TaskbarModelCallbacks implements
     private boolean mDeferUpdatesForSUW;
     private Runnable mDeferredUpdates;
 
+    // PC mode shows its own pins instead of the Home hotseat. Items are cached so unchanged pins
+    // keep their views (TaskbarView reuses views by ItemInfo identity).
+    private final Map<ComponentName, WorkspaceItemInfo> mPcModePinItems = new HashMap<>();
+    private final SharedPreferences.OnSharedPreferenceChangeListener mPcModePinsListener =
+            (prefs, key) -> {
+                if (PcModePins.KEY.equals(key)) getTaskbarUiThread().execute(this::commitItemsToUI);
+            };
+
     public TaskbarModelCallbacks(
             TaskbarActivityContext context, TaskbarView container) {
         mContext = context;
@@ -86,6 +102,42 @@ public class TaskbarModelCallbacks implements
 
     public void init(TaskbarControllers controllers) {
         mControllers = controllers;
+        if (mContext.isPcMode()) {
+            SharedPreferences prefs = PcModePins.prefs(mContext);
+            prefs.registerOnSharedPreferenceChangeListener(mPcModePinsListener);
+            mContext.closeOnDestroy(
+                    () -> prefs.unregisterOnSharedPreferenceChangeListener(mPcModePinsListener));
+            AllAppsStore appsStore = mContext.getActivityComponent().getAppsStore();
+            AllAppsStore.OnUpdateListener appsListener = () -> getTaskbarUiThread().execute(() -> {
+                // Pins resolve against the app list, which may arrive after the first commit.
+                mPcModePinItems.clear();
+                commitItemsToUI(/* forceUpdateHotseat = */ true);
+            });
+            appsStore.addUpdateListener(appsListener);
+            mContext.closeOnDestroy(() -> appsStore.removeUpdateListener(appsListener));
+        }
+    }
+
+    /** PC mode pins, in pin order, that resolve to an installed app for the current user. */
+    private ItemInfo[] getPcModePinnedItems(int maxCount) {
+        AllAppsStore appsStore = mContext.getActivityComponent().getAppsStore();
+        List<ItemInfo> items = new ArrayList<>();
+        for (ComponentName cn : PcModePins.get(mContext)) {
+            if (items.size() >= maxCount) break;
+            WorkspaceItemInfo item = mPcModePinItems.get(cn);
+            if (item == null) {
+                AppInfo app = appsStore.getApp(new ComponentKey(cn, Process.myUserHandle()));
+                if (app == null) continue;
+                item = app.makeWorkspaceItem(mContext);
+                item.container = CONTAINER_HOTSEAT;
+                mPcModePinItems.put(cn, item);
+            }
+            item.screenId = items.size();
+            item.cellX = items.size();
+            item.cellY = 0;
+            items.add(item);
+        }
+        return items.toArray(new ItemInfo[0]);
     }
 
     /** Starts listening for model repository changes to update the UI */
@@ -270,11 +322,12 @@ public class TaskbarModelCallbacks implements
     private void commitItemsToUI(boolean forceUpdateHotseat) {
         Preconditions.assertTaskbarUiThread();
         int taskbarSize = mContext.getTaskbarSpecsEvaluator().getMaxPinnableCount();
-        ItemInfo[] hotseatItemInfos = new ItemInfo[taskbarSize];
-        int predictionSize = mPredictedItems.size();
+        ItemInfo[] hotseatItemInfos = mContext.isPcMode()
+                ? getPcModePinnedItems(taskbarSize) : new ItemInfo[taskbarSize];
+        int predictionSize = mContext.isPcMode() ? 0 : mPredictedItems.size();
         int predictionNextIndex = 0;
 
-        for (int i = 0; i < hotseatItemInfos.length; i++) {
+        for (int i = 0; !mContext.isPcMode() && i < hotseatItemInfos.length; i++) {
             hotseatItemInfos[i] = mHotseatItems.get(i);
             if (hotseatItemInfos[i] == null && predictionNextIndex < predictionSize) {
                 hotseatItemInfos[i] = mPredictedItems.get(predictionNextIndex);

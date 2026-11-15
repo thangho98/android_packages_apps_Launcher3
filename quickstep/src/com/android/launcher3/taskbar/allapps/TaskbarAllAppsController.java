@@ -114,12 +114,6 @@ public final class TaskbarAllAppsController {
         }
     }
 
-    /** Current app models; empty when the model binds through repositories instead. */
-    @NonNull
-    public AppInfo[] getApps() {
-        return mApps;
-    }
-
     public void setDisallowGlobalDrag(boolean disableDragForOverviewState) {
         mDisallowGlobalDrag = disableDragForOverviewState;
     }

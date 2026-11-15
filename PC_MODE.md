@@ -38,7 +38,13 @@ Spec: `SPEC-0.7.7-vs-native.md` (app 0.7.7). Only active when `isPcMode()`.
    path: freeform/recents restore). Long-press pins/unpins with a toast.
    Apps come from the taskbar All Apps model, or `LauncherApps` for the current user
    when repository binding leaves that empty. Footer power button exits PC mode.
-2. Separate pins (`PcModePins`, LauncherPrefs `pc_mode_pins`). Pending.
+2. Separate pins (`PcModePins`, LauncherPrefs `pc_mode_pins`, flattened components in
+   pin order). First use stores the installed defaults: Chrome, Files, Gmail, YouTube,
+   Etar, Calculator. In PC mode `TaskbarModelCallbacks` shows these instead of the Home
+   hotseat/predictions and recommits on pin or app-list changes; native code then merges
+   running tasks (a pin's task uses its slot, other windows follow in run order). Bar
+   drop targets and the native "Pin to taskbar" shortcut are off in PC mode so the
+   Home hotseat is never edited; it is unchanged after exit.
 3. Search and show-desktop buttons. Pending.
 4. Tray text/colors. Pending.
 5. Running-app state and long-press menu. Pending.
@@ -81,3 +87,6 @@ Stage (b) device checks (append to the list above):
    with an empty field. Long-press toggles pins with a toast. Outside tap, Esc and
    launching close it; launched apps open as windows. Footer power exits PC mode.
    Check IME show/hide, Back with IME open, and that no All Apps sheet appears.
+10. Bar shows the default pins (not the Home dock); pinning/unpinning in Start updates
+    it at once; a running unpinned app appears after the pins; dragging an icon does not
+    change pins; after exit the Home dock is the same as before entry.

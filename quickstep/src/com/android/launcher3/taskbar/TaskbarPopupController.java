@@ -265,7 +265,8 @@ public class TaskbarPopupController implements TaskbarControllers.LoggableTaskba
                 .collect(Collectors.toList());
 
         // TODO(b/375648361): Revisit to see if this can be implemented within getSystemShortcuts().
-        if (canPinAppWithContextMenu(mContext)) {
+        // Native pinning edits the Home hotseat; PC mode pins are separate.
+        if (canPinAppWithContextMenu(mContext) && !mContext.isPcMode()) {
             SystemShortcut<BaseTaskbarContext> shortcut =
                     createPinShortcut(context, itemInfo, icon);
             if (shortcut != null) {

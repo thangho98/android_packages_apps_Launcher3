@@ -215,14 +215,15 @@ public final class PcStartPanel extends AbstractFloatingView {
 
     private List<Entry> loadApps() {
         List<Entry> apps = new ArrayList<>();
-        AppInfo[] model = mControllers.taskbarAllAppsController.getApps();
+        AppInfo[] model = mControllers.taskbarActivityContext.getActivityComponent()
+                .getAppsStore().getApps();
         if (model.length > 0) {
             for (AppInfo info : model) {
                 if (info.componentName == null || info.title == null) continue;
                 apps.add(new Entry(info, info.title.toString(), null));
             }
         } else {
-            // Model-repository binding leaves the taskbar's copy empty; query the system.
+            // Apps not bound yet; query the system.
             LauncherApps launcherApps = mOverlay.getSystemService(LauncherApps.class);
             for (LauncherActivityInfo activity
                     : launcherApps.getActivityList(null, Process.myUserHandle())) {
