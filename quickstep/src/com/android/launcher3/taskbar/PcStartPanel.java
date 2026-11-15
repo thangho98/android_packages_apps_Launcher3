@@ -133,7 +133,9 @@ public final class PcStartPanel extends AbstractFloatingView {
         searchIcon.setBounds(0, 0, mUi.dp(18), mUi.dp(18));
         mSearch.setCompoundDrawablesRelative(searchIcon, null, null, null);
         mSearch.setCompoundDrawablePadding(mUi.dp(8));
-        mSearch.setImeOptions(EditorInfo.IME_ACTION_GO);
+        // Landscape IMEs otherwise switch to fullscreen extract mode and hide the panel.
+        mSearch.setImeOptions(EditorInfo.IME_ACTION_GO | EditorInfo.IME_FLAG_NO_EXTRACT_UI
+                | EditorInfo.IME_FLAG_NO_FULLSCREEN);
         mSearch.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
