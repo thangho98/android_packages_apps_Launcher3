@@ -35,6 +35,7 @@ import com.android.launcher3.appprediction.PredictionRowView;
 import com.android.launcher3.dragndrop.DragOptions.PreDragCondition;
 import com.android.launcher3.model.data.AppInfo;
 import com.android.launcher3.model.data.ItemInfo;
+import com.android.launcher3.taskbar.PcStartPanel;
 import com.android.launcher3.taskbar.TaskbarControllers;
 import com.android.launcher3.taskbar.TaskbarUiState;
 import com.android.launcher3.taskbar.overlay.TaskbarOverlayContext;
@@ -113,6 +114,12 @@ public final class TaskbarAllAppsController {
         }
     }
 
+    /** Current app models; empty when the model binds through repositories instead. */
+    @NonNull
+    public AppInfo[] getApps() {
+        return mApps;
+    }
+
     public void setDisallowGlobalDrag(boolean disableDragForOverviewState) {
         mDisallowGlobalDrag = disableDragForOverviewState;
     }
@@ -150,6 +157,10 @@ public final class TaskbarAllAppsController {
     }
 
     private void toggle(boolean showKeyboard) {
+        if (mControllers.taskbarActivityContext.isPcMode()) {
+            PcStartPanel.show(mControllers, showKeyboard);
+            return;
+        }
         if (isOpen()) {
             mSlideInView.close(true);
         } else {

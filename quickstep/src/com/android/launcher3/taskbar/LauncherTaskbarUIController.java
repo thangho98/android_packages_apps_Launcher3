@@ -632,7 +632,9 @@ public class LauncherTaskbarUIController extends TaskbarUIController {
 
     @Override
     protected void toggleAllApps(boolean focusSearch) {
-        final boolean canToggleHomeAllApps = isLauncherResumed()
+        // PC mode opens its Start panel from the taskbar, never Home All Apps.
+        final boolean canToggleHomeAllApps = !mControllers.taskbarActivityContext.isPcMode()
+                && isLauncherResumed()
                 && !mTaskbarLauncherStateController.isInOverviewUi()
                 && isLauncherTopResumedActivity();
         if (canToggleHomeAllApps) {

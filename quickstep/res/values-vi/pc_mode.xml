@@ -1,4 +1,18 @@
 <resources>
     <string name="pc_mode_start">Start</string>
-    <string name="pc_mode_exit">Thoát PC mode</string>
+    <string name="pc_mode_exit">Thoát PC mode, về tablet bình thường</string>
+    <string name="pc_mode_search_hint">Tìm ứng dụng</string>
+    <string name="pc_mode_results">Kết quả — Enter để mở app đầu tiên</string>
+    <string name="pc_mode_no_results">Không tìm thấy</string>
+    <string name="pc_mode_pinned">Đã ghim</string>
+    <string name="pc_mode_all_button">"Tất cả  ›"</string>
+    <string name="pc_mode_all_button_desc">Xem tất cả ứng dụng (A–Z)</string>
+    <string name="pc_mode_all_apps">Tất cả ứng dụng</string>
+    <string name="pc_mode_back_button">‹ Quay lại</string>
+    <string name="pc_mode_back_button_desc">Về mục Đã ghim</string>
+    <string name="pc_mode_pinned_empty">Bấm Tất cả rồi giữ một app để ghim.</string>
+    <string name="pc_mode_tile_pin_hint">%1$s\nGiữ để ghim lên thanh tác vụ</string>
+    <string name="pc_mode_tile_unpin_hint">%1$s\nGiữ để bỏ ghim</string>
+    <string name="pc_mode_pinned_toast">Đã ghim %1$s</string>
+    <string name="pc_mode_unpinned_toast">Đã bỏ ghim %1$s</string>
 </resources>

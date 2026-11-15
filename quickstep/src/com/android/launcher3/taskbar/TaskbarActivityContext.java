@@ -2303,6 +2303,19 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
         }
     }
 
+    /** Opens an app from the PC Start panel as a desktop window, like a Taskbar icon tap. */
+    void startPcModeApp(ItemInfo info) {
+        mControllers.keyboardQuickSwitchController.closeQuickSwitchView(false);
+        collapseSysUiPanels();
+        // Same as an in-app All Apps tap, without requiring a Recents view.
+        if (showDesktopTaskbarForFreeformDisplay()) {
+            launchSingleAppFromFreeFormDisplayTaskbar(info);
+        } else {
+            startItemInfoActivity(info, /* taskInRecents= */ null);
+        }
+        mControllers.uiController.onTaskbarIconLaunched(info);
+    }
+
     private boolean shouldLaunchInDesktop(ItemInfo info) {
         if (mIsPcMode) return true;
         final Task nonDesktopTask =

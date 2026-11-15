@@ -22,9 +22,26 @@ request freeform, including restored tasks made fullscreen by a previous PC exit
 - Observe the setting and recreate the built-in taskbar on entry/exit. Keep native
   IME, shade, keyguard and dream stashing; the tray follows the icon row visibility.
 
-Start still opens native All Apps in this stage. Stage (b), after (a) passes on the
-device, adds the compact 380x460dp Start panel, search/Enter, separate desktop pins,
-four-column pinned page, grouped A-Z page, Back and show-desktop behavior.
+## Stage (b)
+
+Spec: `SPEC-0.7.7-vs-native.md` (app 0.7.7). Only active when `isPcMode()`.
+
+1. Start panel (`PcStartPanel`): floating view in the taskbar overlay window,
+   min(380dp, 45%) x min(460dp, 85%) of the usable area, bottom-left, bottom edge on
+   the bar top, no caption, opaque `system_neutral1_900`. Start button, Meta/search
+   key and `TaskbarAllAppsController.toggle*` open it instead of All Apps; it never
+   toggles closed. Search folds case/diacritics (`đ`->`d`) and also matches package
+   names; Enter/GO opens the first result (DOWN only, repeats ignored). Pinned page
+   (4 columns) and grouped A-Z page; Back/`‹ Back` returns to Pinned, else closes.
+   Outside tap, Esc, app launch and task-to-front close it; each open starts fresh.
+   Launches go through `TaskbarActivityContext.startPcModeApp` (the in-app All Apps
+   path: freeform/recents restore). Long-press pins/unpins with a toast.
+   Apps come from the taskbar All Apps model, or `LauncherApps` for the current user
+   when repository binding leaves that empty. Footer power button exits PC mode.
+2. Separate pins (`PcModePins`, LauncherPrefs `pc_mode_pins`). Pending.
+3. Search and show-desktop buttons. Pending.
+4. Tray text/colors. Pending.
+5. Running-app state and long-press menu. Pending.
 
 ## Validation and handoff
 
@@ -56,4 +73,11 @@ After build/flash and the ROM regression suite, check on the device:
    unchanged. Check large font and RTL for tray overlap and left Start placement.
 8. Capture screenshots and window/insets dumps; inspect Launcher/SystemUI crashes.
 
-Do not start stage (b) until build and device results for (a) are reviewed.
+Stage (b) device checks (append to the list above):
+
+9. Start: 760x920px at bottom-left touching the bar; hint "Tìm ứng dụng"; "calc"+Enter
+   opens Calculator once (also when Enter is held); "dong ho" finds Đồng hồ.
+   "Tất cả ›" -> grouped A-Z; Back and "‹ Quay lại" return; reopen is always Pinned
+   with an empty field. Long-press toggles pins with a toast. Outside tap, Esc and
+   launching close it; launched apps open as windows. Footer power exits PC mode.
+   Check IME show/hide, Back with IME open, and that no All Apps sheet appears.

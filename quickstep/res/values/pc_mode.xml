@@ -1,5 +1,19 @@
 <resources>
     <dimen name="pc_mode_no_offset">0dp</dimen>
     <string name="pc_mode_start">Start</string>
-    <string name="pc_mode_exit">Exit PC mode</string>
+    <string name="pc_mode_exit">Exit PC mode, back to tablet</string>
+    <string name="pc_mode_search_hint">Search apps</string>
+    <string name="pc_mode_results">Results — Enter opens the first app</string>
+    <string name="pc_mode_no_results">No apps found</string>
+    <string name="pc_mode_pinned">Pinned</string>
+    <string name="pc_mode_all_button">"All  ›"</string>
+    <string name="pc_mode_all_button_desc">Show all apps (A–Z)</string>
+    <string name="pc_mode_all_apps">All apps</string>
+    <string name="pc_mode_back_button">‹ Back</string>
+    <string name="pc_mode_back_button_desc">Back to Pinned</string>
+    <string name="pc_mode_pinned_empty">Open All, then long-press an app to pin it.</string>
+    <string name="pc_mode_tile_pin_hint">%1$s\nLong-press to pin to the taskbar</string>
+    <string name="pc_mode_tile_unpin_hint">%1$s\nLong-press to unpin</string>
+    <string name="pc_mode_pinned_toast">Pinned %1$s</string>
+    <string name="pc_mode_unpinned_toast">Unpinned %1$s</string>
 </resources>
