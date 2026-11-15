@@ -312,6 +312,13 @@ public class TaskbarStashController implements TaskbarControllers.LoggableTaskba
         mSystemUiProxy = SystemUiProxy.INSTANCE.get(activity);
         mAccessibilityManager = mActivity.getSystemService(AccessibilityManager.class);
         mStatePropertyHolder = new StatePropertyHolder(flags -> {
+            if (mActivity.isPcMode()) {
+                // An empty desktop still needs its taskbar. Respect keyguard, IME, shade,
+                // screen pinning and dream visibility rather than Home's hotseat state.
+                return hasAnyFlag(flags, FLAGS_FORCE_STASHED | FLAG_STASHED_IME
+                        | FLAG_STASHED_IN_APP_SYSUI | FLAG_STASHED_IN_APP_SETUP
+                        | FLAG_TASKBAR_HIDDEN);
+            }
             if (!mActivity.isPrimaryDisplay()
                     && (hasAnyFlag(FLAG_IN_DESKTOP_MODE_ON_CD) || hasAnyFlag(
                     FLAG_IN_SECONDARY_LAUNCHER_ON_CD))) {
@@ -597,6 +604,9 @@ public class TaskbarStashController implements TaskbarControllers.LoggableTaskba
      * @see android.view.WindowInsets.Type#systemBars()
      */
     public int getContentHeightToReportToApps() {
+        if (mActivity.isPcMode()) {
+            return mIsStashed ? 0 : mUnstashedHeight;
+        }
         boolean isTransient = mActivity.isTransientTaskbar();
         if (mActivity.isUserSetupComplete() && (mActivity.isPhoneGestureNavMode() || isTransient)) {
             return getStashedHeight();

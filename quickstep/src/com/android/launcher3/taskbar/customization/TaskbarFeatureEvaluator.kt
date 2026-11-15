@@ -31,6 +31,7 @@ import com.android.launcher3.statehandlers.DesktopVisibilityController
 import com.android.launcher3.util.DaggerSingletonObject
 import com.android.launcher3.util.NavigationMode.NO_BUTTON
 import com.android.launcher3.util.NavigationMode.THREE_BUTTONS
+import com.android.launcher3.util.PcModeUtils
 import com.android.systemui.shared.Flags.enableRecentsInTaskbar
 import javax.inject.Inject
 
@@ -60,7 +61,8 @@ constructor(
     val isTransient: Boolean
         get() =
             if (
-                displayInfo?.navigationMode != NO_BUTTON ||
+                PcModeUtils.isEnabled(context, displayId) ||
+                    displayInfo?.navigationMode != NO_BUTTON ||
                     desktopVisibilityController.isInDesktopMode(displayId) ||
                     displayInfo?.showDesktopTaskbarForFreeformDisplay == true
             ) {
@@ -72,7 +74,8 @@ constructor(
     val isPinned: Boolean
         get() =
             if (
-                desktopVisibilityController.isInDesktopMode(displayId) ||
+                PcModeUtils.isEnabled(context, displayId) ||
+                    desktopVisibilityController.isInDesktopMode(displayId) ||
                     displayInfo?.showDesktopTaskbarForFreeformDisplay == true
             ) {
                 true
@@ -88,7 +91,7 @@ constructor(
 
     val supportsTransitionToTransientTaskbar: Boolean
         get() =
-            !hasNavButtons &&
+            !PcModeUtils.isEnabled(context, displayId) && !hasNavButtons &&
                 !DisplayController.getInfo(context).showDesktopTaskbarForFreeformDisplay &&
                 !desktopVisibilityController.isInDesktopMode(displayId)
 

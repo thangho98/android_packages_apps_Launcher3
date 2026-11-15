@@ -20,6 +20,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color.TRANSPARENT
+import android.graphics.drawable.InsetDrawable
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
@@ -63,7 +64,8 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
         dpToPx(activityContext.taskbarSpecsEvaluator.taskbarIconPadding, activityContext)
 
     init {
-        contentDescription = context.getString(R.string.all_apps_button_label)
+        contentDescription = context.getString(
+            if (activityContext.isPcMode) R.string.pc_mode_start else R.string.all_apps_button_label)
         setUpIcon()
     }
 
@@ -75,7 +77,10 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
             )
         backgroundTintList = ColorStateList.valueOf(TRANSPARENT)
         setPadding(taskbarIconViewPadding)
-        setIconDrawable(drawable)
+        setIconDrawable(if (activityContext.isPcMode) {
+            // BubbleTextView fixes drawable bounds to 28dp; inset the Start glyph to 22dp.
+            InsetDrawable(drawable, dpToPx(3f, activityContext))
+        } else drawable)
         width = spaceNeeded
         height = spaceNeeded
         setForegroundTint(activityContext.getColor(R.color.all_apps_button_color))
@@ -104,6 +109,7 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 
     @DrawableRes
     private fun getAllAppsButton(isTransientTaskbar: Boolean): Int {
+        if (activityContext.isPcMode) return R.drawable.ic_pc_mode_start
         if (Flags.enableGsf()) {
             return getAllAppsButtonForExpressiveTheme()
         }
@@ -125,6 +131,7 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 
     @DimenRes
     fun getAllAppsButtonTranslationXOffset(isTransientTaskbar: Boolean): Int {
+        if (activityContext.isPcMode) return R.dimen.pc_mode_no_offset
         if (Flags.enableGsf()) {
             return R.dimen.taskbar_all_apps_search_button_translation_x_offset_for_expressive_theme
         }

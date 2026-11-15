@@ -182,9 +182,11 @@ import com.android.launcher3.util.ListenableRef;
 import com.android.launcher3.util.NavigationMode;
 import com.android.launcher3.util.ObjectWrapper;
 import com.android.launcher3.util.OverviewCommandHelperProtoLogProxy;
+import com.android.launcher3.util.PcModeUtils;
 import com.android.launcher3.util.PendingRequestArgs;
 import com.android.launcher3.util.PendingSplitSelectInfo;
 import com.android.launcher3.util.RunnableList;
+import com.android.launcher3.util.SettingsCache;
 import com.android.launcher3.util.SplitConfigurationOptions;
 import com.android.launcher3.util.SplitConfigurationOptions.SplitPositionOption;
 import com.android.launcher3.util.SplitConfigurationOptions.SplitSelectSource;
@@ -298,6 +300,23 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
     private DesktopRecentsTransitionController mDesktopRecentsTransitionController;
 
     private SafeCloseable mViewCapture;
+    private com.android.launcher3.util.SafeCloseable mPcModeSubscription;
+    private boolean mPcModeWorkspaceHidden;
+
+    private void updatePcModeWorkspace() {
+        if (getWorkspace() == null || getHotseat() == null) return;
+        boolean enabled = PcModeUtils.isEnabled(this);
+        if (!enabled && !mPcModeWorkspaceHidden) return;
+        // Keep the existing Home database and widgets alive. DesktopWallpaperActivity normally
+        // covers Home; this also handles entering an empty desktop or a hardware Home key.
+        int visibility = enabled ? View.INVISIBLE : View.VISIBLE;
+        getWorkspace().setVisibility(visibility);
+        getHotseat().setVisibility(visibility);
+        if (getWorkspace().getPageIndicator() != null) {
+            getWorkspace().getPageIndicator().setVisibility(visibility);
+        }
+        mPcModeWorkspaceHidden = enabled;
+    }
 
     private boolean mEnableWidgetDepth;
 
@@ -645,6 +664,10 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
 
     @Override
     public void onDestroy() {
+        if (mPcModeSubscription != null) {
+            mPcModeSubscription.close();
+            mPcModeSubscription = null;
+        }
         if (mAppTransitionManager != null) {
             mAppTransitionManager.onActivityDestroyed();
         }
@@ -678,6 +701,7 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
     @Override
     public void onStateSetEnd(LauncherState state) {
         super.onStateSetEnd(state);
+        updatePcModeWorkspace();
         handlePendingActivityRequest();
 
         switch (state.ordinal) {
@@ -786,6 +810,12 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        mPcModeSubscription = SettingsCache.INSTANCE.get(this).getListenableRef(PcModeUtils.URI)
+                .forEach(com.android.launcher3.util.Executors.MAIN_EXECUTOR, enabled -> {
+                    updatePcModeWorkspace();
+                    return kotlin.Unit.INSTANCE;
+                });
+        updatePcModeWorkspace();
         if (savedInstanceState != null) {
             mPendingSplitSelectInfo = ObjectWrapper.unwrap(
                     savedInstanceState.getIBinder(PENDING_SPLIT_SELECT_INFO));
@@ -894,6 +924,7 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
     @Override
     protected void onResume() {
         super.onResume();
+        updatePcModeWorkspace();
 
         if (mLauncherUnfoldAnimationController != null) {
             mLauncherUnfoldAnimationController.onResume();

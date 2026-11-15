@@ -1,0 +1,4 @@
+<resources>
+    <string name="pc_mode_start">Start</string>
+    <string name="pc_mode_exit">Thoát PC mode</string>
+</resources>

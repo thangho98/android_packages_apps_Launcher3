@@ -87,6 +87,7 @@ import com.android.launcher3.taskbar.customization.viewfactory.TaskbarPinnedApps
 import com.android.launcher3.taskbar.handoff.HandoffSuggestion;
 import com.android.launcher3.touch.CustomTouchDelegate;
 import com.android.launcher3.util.LauncherBindableItemsContainer.ItemOperator;
+import com.android.launcher3.util.PcModeUtils;
 import com.android.launcher3.util.Themes;
 import com.android.launcher3.views.ActivityContext;
 import com.android.launcher3.views.PredictedAppIcon;
@@ -221,7 +222,8 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
         mActivityContext = ActivityContext.lookupContext(context);
         mIconLayoutBounds = mActivityContext.getTransientTaskbarBounds();
         Resources resources = getResources();
-        mIsRtl = Utilities.isRtl(resources);
+        mIsRtl = !mActivityContext.isPcMode() && Utilities.isRtl(resources);
+        if (mActivityContext.isPcMode()) setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         mTaskbarUiState = TaskbarUiStateMonitor.INSTANCE.get(context)
                 .getTaskbarUiState(context.getDisplayId());
         mUnpinnedHitRectBuffer = resources.getDimensionPixelSize(
@@ -248,7 +250,8 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
         mIconTouchSize = dpToPx(specsEvaluator.getTaskbarIconTouchSize(), mActivityContext);
 
         // We layout the icons to be of mIconTouchSize in width and height
-        mItemMarginLeftRight = actualMargin - (mIconTouchSize - visualIconSize) / 2;
+        mItemMarginLeftRight = mActivityContext.isPcMode() ? 0
+                : actualMargin - (mIconTouchSize - visualIconSize) / 2;
 
         if (Flags.enableTaskbarIconContainer()) {
             mHotseatIconsContainer =
@@ -292,6 +295,9 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
     private int calculateMaxNumIcons() {
         DeviceProfile deviceProfile = mActivityContext.getDeviceProfile();
         int availableWidth = deviceProfile.getDeviceProperties().getWidthPx();
+        if (mActivityContext.isPcMode()) {
+            availableWidth -= dpToPx(PcModeUtils.CONTROLS_WIDTH_DP, mActivityContext);
+        }
         int defaultEdgeMargin = getResources().getDimensionPixelSize(
                 deviceProfile.inv.inlineNavButtonsEndSpacing);
         int spaceForBubbleBar =
@@ -1448,7 +1454,10 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
         int navSpaceNeeded = deviceProfile.getHotseatProfile().getBarEndOffset();
         int centerAlignIconEnd = (right + left + spaceNeeded) / 2;
         int iconEnd = centerAlignIconEnd;
-        if (mShouldTryStartAlign) {
+        if (mActivityContext.isPcMode()) {
+            // Physical left, matching Start. Tablet/RTL/external desktop layouts are unchanged.
+            iconEnd = dpToPx(4, mActivityContext) + spaceNeeded;
+        } else if (mShouldTryStartAlign) {
             int startSpacingPx =
                     deviceProfile.getHotseatProfile().getInlineNavButtonsEndSpacingPx();
             if (mControllerCallbacks.isBubbleBarEnabled()

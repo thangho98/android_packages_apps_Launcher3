@@ -18,6 +18,8 @@ package com.android.launcher3.deviceprofile
 
 import android.content.Context
 import com.android.launcher3.DeviceProfile
+import com.android.launcher3.Utilities.dpToPx
+import com.android.launcher3.util.PcModeUtils
 
 object TaskbarDeviceProfileFactory {
     // TODO(b/430382569) Keep DeviceProfile immutable.
@@ -37,6 +39,17 @@ object TaskbarDeviceProfileFactory {
 
         deviceProfile.taskbarProfile =
             deviceProfile.updateTaskbarProfile(context.resources, isTransient)
+
+        if (PcModeUtils.isEnabled(context)) {
+            deviceProfile.taskbarProfile = deviceProfile.taskbarProfile.copy(
+                height = dpToPx(PcModeUtils.BAR_HEIGHT_DP.toFloat(), context),
+                stashedTaskbarHeight = 0,
+                bottomMargin = 0,
+                iconSize = dpToPx(PcModeUtils.ICON_SIZE_DP.toFloat(), context),
+                isStartAlignTaskbar = true,
+                isTransientTaskbar = false,
+            )
+        }
 
         deviceProfile.workspaceProfile =
             deviceProfile.workspaceProfile.changeIconSize(deviceProfile.taskbarProfile.iconSize)

@@ -567,7 +567,7 @@ public class TaskbarViewController implements TaskbarControllers.LoggableTaskbar
      * Applies scale properties for the taskbar icons
      */
     private void updateTaskbarIconsScale() {
-        if (mActivity.isThreeButtonNav()) return;
+        if (mActivity.isThreeButtonNav() || mActivity.isPcMode()) return;
         float scale = mTaskbarIconScaleForPinning.value;
         View[] iconViews = mTaskbarView.getIconViews();
 
@@ -750,7 +750,8 @@ public class TaskbarViewController implements TaskbarControllers.LoggableTaskbar
      * Computes translation y for taskbar pinning.
      */
     private float getTaskbarIconTranslationYForPinningValue() {
-        if (mControllers.getSharedState() == null || mActivity.isThreeButtonNav()) return 0f;
+        if (mActivity.isPcMode() || mControllers.getSharedState() == null
+                || mActivity.isThreeButtonNav()) return 0f;
 
         float scale = mTaskbarIconTranslationYForPinning.value;
         float taskbarIconTranslationYForPinningValue;

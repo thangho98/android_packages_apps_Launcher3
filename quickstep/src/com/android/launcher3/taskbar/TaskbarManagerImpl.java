@@ -83,6 +83,7 @@ import com.android.launcher3.taskbar.unfold.NonDestroyableScopedUnfoldTransition
 import com.android.launcher3.util.ListenableStream;
 import com.android.launcher3.util.LockedUserState;
 import com.android.launcher3.util.MutableListenableStream;
+import com.android.launcher3.util.PcModeUtils;
 import com.android.launcher3.util.PostUnlockObject;
 import com.android.launcher3.util.Preconditions;
 import com.android.launcher3.util.SafeCloseable;
@@ -347,6 +348,21 @@ public class TaskbarManagerImpl {
                 .forEach(getTaskbarUiThread(),
                         v -> onSettingChanged(v, TaskbarActivityContext::isUserSetupComplete));
         cleanupTasks.addCloseable(getTaskbarUiThread(), userSetupCompleteSafeCloseable);
+
+        // Recreate the built-in taskbar even when no desk/task exists yet. Its profile and
+        // touch targets are immutable for the lifetime of a TaskbarActivityContext.
+        var pcModeSafeCloseable = settingsCache.getListenableRef(PcModeUtils.URI)
+                .forEach(getTaskbarUiThread(), v -> {
+                    mResources.forEach(resource -> {
+                        var activity = resource.getTaskbar();
+                        if (activity != null && activity.getDisplayId() == Display.DEFAULT_DISPLAY
+                                && activity.isPcMode() != v) {
+                            recreateTaskbarForDisplay(resource, 0, "PC mode changed");
+                        }
+                    });
+                    return Unit.INSTANCE;
+                });
+        cleanupTasks.addCloseable(getTaskbarUiThread(), pcModeSafeCloseable);
 
         var navBarKidsModeSafeCloseable = settingsCache.getListenableRef(NAV_BAR_KIDS_MODE).forEach(
                 getTaskbarUiThread(),

@@ -18,6 +18,7 @@ package com.android.launcher3.taskbar.customization
 
 import com.android.launcher3.taskbar.TaskbarActivityContext
 import com.android.launcher3.taskbar.TaskbarPopupController
+import com.android.launcher3.util.PcModeUtils
 
 /** Evaluates the taskbar specs based on the taskbar grid size and the taskbar icon size. */
 class TaskbarSpecsEvaluator(
@@ -28,7 +29,8 @@ class TaskbarSpecsEvaluator(
 ) {
     val taskbarIconSize: TaskbarIconSize
         get() =
-            if (taskbarFeatureEvaluator.supportsTransitionToTransientTaskbar)
+            if (taskbarActivityContext.isPcMode) TaskbarIconSize(PcModeUtils.ICON_SIZE_DP)
+            else if (taskbarFeatureEvaluator.supportsTransitionToTransientTaskbar)
                 TaskbarIconSpecs.defaultTransientIconSize
             else TaskbarIconSpecs.defaultPersistentIconSize
 
@@ -39,7 +41,8 @@ class TaskbarSpecsEvaluator(
      */
     val taskbarIconTouchSize: Float
         get() =
-            Math.max(
+            if (taskbarActivityContext.isPcMode) PcModeUtils.BAR_HEIGHT_DP.toFloat()
+            else Math.max(
                 TaskbarIconSpecs.minimumTaskbarIconTouchSize.size.toFloat(),
                 taskbarIconSize.size.toFloat(),
             )
@@ -68,7 +71,9 @@ class TaskbarSpecsEvaluator(
             TaskbarIconSpecs.defaultTransientIconSize
         }
 
-    val taskbarIconPadding: Float = (taskbarIconTouchSize - defaultIconSize.size.toFloat()) / 2.0f
+    val taskbarIconPadding: Float =
+        (taskbarIconTouchSize -
+            (if (taskbarActivityContext.isPcMode) taskbarIconSize else defaultIconSize).size) / 2f
 
     val taskbarIconMargin: TaskbarIconMarginSize =
         if (taskbarFeatureEvaluator.isTransient) {
@@ -78,6 +83,7 @@ class TaskbarSpecsEvaluator(
         }
 
     fun getIconSizeByGrid(columns: Int, rows: Int): TaskbarIconSize {
+        if (taskbarActivityContext.isPcMode) return taskbarIconSize
         return if (taskbarFeatureEvaluator.supportsTransitionToTransientTaskbar) {
             TaskbarIconSpecs.transientTaskbarIconSizeByGridSize.getOrDefault(
                 TransientTaskbarIconSizeKey(

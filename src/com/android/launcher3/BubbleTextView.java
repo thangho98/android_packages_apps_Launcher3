@@ -375,7 +375,9 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
             mShouldShowLabel = SHOW_DESKTOP_LABELS.get(context);
         } else if (mDisplay == DISPLAY_TASKBAR) {
             float iconSize;
-            if (mDeviceProfile.getTaskbarProfile().isTransientTaskbar()) {
+            if (com.android.launcher3.util.PcModeUtils.isEnabled(context)) {
+                iconSize = mDeviceProfile.getTaskbarProfile().getIconSize();
+            } else if (mDeviceProfile.getTaskbarProfile().isTransientTaskbar()) {
                 iconSize = getResources().getDimension(R.dimen.transient_taskbar_icon_size);
             } else {
                 iconSize = getResources().getDimension(R.dimen.persistent_taskbar_icon_size);

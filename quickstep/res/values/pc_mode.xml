@@ -1,0 +1,5 @@
+<resources>
+    <dimen name="pc_mode_no_offset">0dp</dimen>
+    <string name="pc_mode_start">Start</string>
+    <string name="pc_mode_exit">Exit PC mode</string>
+</resources>

@@ -122,7 +122,7 @@ class TaskbarInsetsController(val context: TaskbarActivityContext) : LoggableTas
             // We only report tappableElement height for unstashed, persistent taskbar,
             // which is also when we draw the rounded corners above taskbar on tablets.
             val insetsRoundedCornerFlag =
-                if (tappableHeight > 0 && context.drawsTaskbarBackground()) {
+                if (!context.isPcMode && tappableHeight > 0 && context.drawsTaskbarBackground()) {
                     FLAG_INSETS_ROUNDED_CORNER
                 } else {
                     0
@@ -173,6 +173,7 @@ class TaskbarInsetsController(val context: TaskbarActivityContext) : LoggableTas
             if (
                 validShadeState &&
                     (taskbarStashController.isInApp ||
+                        context.isPcMode ||
                         controllers.uiController.isInOverviewUi ||
                         context.showDesktopTaskbarForFreeformDisplay())
             ) {
@@ -253,7 +254,10 @@ class TaskbarInsetsController(val context: TaskbarActivityContext) : LoggableTas
         if (provider.type == navigationBars()) {
             provider.insetsSize = getInsetsForGravityWithCutout(contentHeight, gravity, endRotation)
         } else if (provider.type == mandatorySystemGestures()) {
-            if (context.isThreeButtonNav) {
+            if (context.isPcMode) {
+                // PC taskbar owns the bottom edge, not the Home/Overview swipe consumer.
+                provider.insetsSize = Insets.NONE
+            } else if (context.isThreeButtonNav) {
                 provider.insetsSize =
                     getInsetsForGravityWithCutout(contentHeight, gravity, endRotation)
             } else {

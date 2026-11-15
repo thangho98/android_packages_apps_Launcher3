@@ -28,6 +28,7 @@ import com.android.launcher3.statemanager.StatefulContainer
 import com.android.launcher3.taskbar.TaskbarApiProxy
 import com.android.launcher3.taskbar.TaskbarManager
 import com.android.launcher3.util.LockedUserState.Companion.get
+import com.android.launcher3.util.PcModeUtils
 import com.android.quickstep.inputconsumers.AccessibilityInputConsumer
 import com.android.quickstep.inputconsumers.AssistantInputConsumer
 import com.android.quickstep.inputconsumers.BubbleBarInputConsumer
@@ -80,6 +81,16 @@ object InputConsumerUtils {
         desktopState: DesktopState,
         desktopVisibilityController: DesktopVisibilityController,
     ): InputConsumer where T : RecentsViewContainer, T : StatefulContainer<S> {
+        if (PcModeUtils.isEnabled(context, gestureState.displayId) && userUnlocked &&
+            !deviceState.isScreenPinningActive &&
+            !context.getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) {
+            // Do not pilfer taskbar taps or turn them into Home/Overview gestures. Edge Back is
+            // handled by SystemUI, independently. No persistent statusbar disable flags are set.
+            return getDefaultInputConsumer(
+                gestureState.displayId, userUnlocked, taskAnimationManager, taskbarManager,
+                newCompoundString("PC mode uses taskbar navigation"),
+            )
+        }
         val tac = taskbarManager.getTaskbarForDisplay(event.displayId)
         val bubbleControllers = tac?.bubbleControllers
         if (bubbleControllers != null && BubbleBarInputConsumer.isEventOnBubbles(tac, event)) {

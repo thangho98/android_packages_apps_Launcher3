@@ -370,6 +370,9 @@ public class TaskbarLauncherStateController {
         mIconAlignment.finishAnimation();
 
         updateHotseatIconAlpha(1f, ALPHA_CHANNEL_TASKBAR_ALIGNMENT);
+        if (mControllers.taskbarActivityContext.isPcMode()) {
+            updateHotseatIconAlpha(1f, ALPHA_CHANNEL_TASKBAR_STASH);
+        }
 
         if (mStateListenerClosable != null) {
             mStateListenerClosable.close();
@@ -1003,6 +1006,7 @@ public class TaskbarLauncherStateController {
      * This refers to the intended state - a transition to this state might be in progress.
      */
     public boolean isTaskbarAlignedWithHotseat() {
+        if (mControllers.taskbarActivityContext.isPcMode()) return false;
         if (mControllers.taskbarActivityContext.showDesktopTaskbarForFreeformDisplay()) {
             return false;
         }
@@ -1187,8 +1191,15 @@ public class TaskbarLauncherStateController {
         if (mIsDestroyed) {
             return;
         }
+        if (mControllers.taskbarActivityContext.isPcMode()) {
+            taskbarAlpha = 1f;
+        }
         if (updateTaskbarAlpha) {
             mTaskbarAlphaForHome.setValue(taskbarAlpha);
+        }
+        if (mControllers.taskbarActivityContext.isPcMode()) {
+            updateHotseatIconAlpha(0f, alphaChannel);
+            return;
         }
         boolean hotseatVisible = taskbarAlpha == 0
                 || mControllers.taskbarActivityContext.isPhoneMode()

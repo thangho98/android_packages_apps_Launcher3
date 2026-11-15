@@ -46,6 +46,29 @@ class TaskbarSpecsEvaluatorTest {
         spy(TaskbarSpecsEvaluator(taskbarActivityContext, taskbarFeatureEvaluator, 0, 0))
 
     @Test
+    fun pcMode_keepsIconsInside44dpBar_independentOfHomeGrid() {
+        doReturn(true).whenever(taskbarActivityContext).isPcMode
+        val specs = TaskbarSpecsEvaluator(taskbarActivityContext, taskbarFeatureEvaluator, 0, 0)
+        assertThat(specs.taskbarIconSize.size).isEqualTo(28)
+        assertThat(specs.taskbarIconTouchSize).isEqualTo(44f)
+        assertThat(specs.taskbarIconPadding).isEqualTo(8f)
+        assertThat(specs.getIconSizeByGrid(6, 5).size).isEqualTo(28)
+        assertThat(specs.getIconSizeByGrid(4, 4).size).isEqualTo(28)
+    }
+
+    @Test
+    fun leavingPcMode_newSpecsRestoreTabletSizing() {
+        doReturn(true).whenever(taskbarActivityContext).isPcMode
+        val pc = TaskbarSpecsEvaluator(taskbarActivityContext, taskbarFeatureEvaluator, 0, 0)
+        assertThat(pc.taskbarIconTouchSize).isEqualTo(44f)
+        doReturn(false).whenever(taskbarActivityContext).isPcMode
+        doReturn(true).whenever(taskbarFeatureEvaluator).supportsTransitionToTransientTaskbar
+        val tablet = TaskbarSpecsEvaluator(taskbarActivityContext, taskbarFeatureEvaluator, 0, 0)
+        assertThat(tablet.taskbarIconSize).isEqualTo(TaskbarIconSpecs.defaultTransientIconSize)
+        assertThat(tablet.taskbarIconTouchSize).isAtLeast(tablet.taskbarIconSize.size.toFloat())
+    }
+
+    @Test
     fun testGetIconSizeByGrid_whenTaskbarIsTransient_withValidRowAndColumnInLandscape() {
         doReturn(true).whenever(taskbarFeatureEvaluator).supportsTransitionToTransientTaskbar
         doReturn(true).whenever(deviceProperties).isLandscape

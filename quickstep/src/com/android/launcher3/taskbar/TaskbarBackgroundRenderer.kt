@@ -88,7 +88,9 @@ class TaskbarBackgroundRenderer(private val context: TaskbarActivityContext) {
         }
 
     init {
-        paint.color = context.getColor(R.color.taskbar_background)
+        paint.color = if (context.isPcMode) {
+            setColorAlphaBound(context.getColor(android.R.color.system_neutral1_900), 238)
+        } else context.getColor(R.color.taskbar_background)
         paint.flags = Paint.ANTI_ALIAS_FLAG
         paint.style = Paint.Style.FILL
         strokePaint.color = context.getColor(R.color.taskbar_stroke)
@@ -162,6 +164,16 @@ class TaskbarBackgroundRenderer(private val context: TaskbarActivityContext) {
     }
 
     private fun drawPersistentBackground(canvas: Canvas) {
+        if (context.isPcMode) {
+            val height = min(maxPersistentTaskbarHeight, backgroundHeight)
+            val top = canvas.height - height
+            canvas.drawRect(0f, top, canvas.width.toFloat(), canvas.height.toFloat(), paint)
+            // A physical-pixel separator, without the tablet taskbar's raised corners.
+            strokePaint.strokeWidth = 1f
+            strokePaint.alpha = (paint.alpha * STROKE_ALPHA) / 255
+            canvas.drawLine(0f, top + .5f, canvas.width.toFloat(), top + .5f, strokePaint)
+            return
+        }
         if (isAnimatingPinning || isAnimatingPersistentTaskbar) {
             val persistentTaskbarHeight = maxPersistentTaskbarHeight * backgroundProgress
             canvas.translate(0f, canvas.height - persistentTaskbarHeight)

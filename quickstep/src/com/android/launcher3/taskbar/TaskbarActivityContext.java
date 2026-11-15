@@ -178,6 +178,7 @@ import com.android.launcher3.util.FlagDebugUtils;
 import com.android.launcher3.util.LauncherBindableItemsContainer;
 import com.android.launcher3.util.MultiPropertyFactory;
 import com.android.launcher3.util.NavigationMode;
+import com.android.launcher3.util.PcModeUtils;
 import com.android.launcher3.util.RunnableList;
 import com.android.launcher3.util.SettingsCache;
 import com.android.launcher3.util.SplitConfigurationOptions.SplitSelectSource;
@@ -309,6 +310,7 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
     private TaskbarProfile mTransientTaskbarProfile;
 
     private TaskbarProfile mPersistentTaskbarProfile;
+    private final boolean mIsPcMode;
 
     private final LauncherPrefs mLauncherPrefs;
     private final int mPrimaryDisplayId;
@@ -345,6 +347,7 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
             boolean isPrimaryDisplay, int primaryDisplayId, SystemUiProxy sysUiProxy,
             ActivityManagerWrapper activityManagerWrapper, DesktopState desktopState) {
         super(windowContext, displayId, isPrimaryDisplay);
+        mIsPcMode = PcModeUtils.isEnabled(windowContext, displayId);
         mTaskbarFeatureEvaluator = getActivityComponent().getTaskbarFeatureEvaluator();
         mIsTransient = mTaskbarFeatureEvaluator.isTransient();
         mIsPinned = mTaskbarFeatureEvaluator.isPinned();
@@ -388,6 +391,9 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
         TaskbarScrimView taskbarScrimView = mDragLayer.findViewById(R.id.taskbar_scrim);
         NearestTouchFrame navButtonsView = mDragLayer.findViewById(R.id.navbuttons_view);
         navButtonsView.initialize(isPrimaryDisplay);
+        if (mIsPcMode) {
+            navButtonsView.setVisibility(View.GONE);
+        }
         StashedHandleView stashedHandleView = mDragLayer.findViewById(R.id.stashed_handle);
         NudgeView nudgeView = mDragLayer.findViewById(R.id.nudge_icon);
         BubbleBarView bubbleBarView = mDragLayer.findViewById(R.id.taskbar_bubbles);
@@ -664,6 +670,14 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
 
         // Initialize controllers after all are constructed.
         mControllers.init(sharedState, recreateAnim, mTaskbarUiState, userUnlocked);
+        if (mIsPcMode) {
+            PcModeTaskbarControls controls = new PcModeTaskbarControls(this,
+                    mDragLayer.findViewById(R.id.taskbar_view));
+            mDragLayer.addView(controls, new FrameLayout.LayoutParams(
+                    Utilities.dpToPx(PcModeUtils.CONTROLS_WIDTH_DP, this),
+                    mDeviceProfile.getTaskbarProfile().getHeight(),
+                    Gravity.BOTTOM | Gravity.RIGHT));
+        }
         // This may not be necessary and can be reverted once we move towards recreating all
         // controllers without re-creating the window
         mControllers.rotationButtonController.onNavigationModeChanged(mNavMode.resValue);
@@ -1000,7 +1014,12 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
 
     /** Returns whether taskbar should start align. */
     public boolean shouldStartAlignTaskbar() {
-        return isThreeButtonNav() && mDeviceProfile.getTaskbarProfile().isStartAlignTaskbar();
+        return mIsPcMode || (isThreeButtonNav()
+                && mDeviceProfile.getTaskbarProfile().isStartAlignTaskbar());
+    }
+
+    public boolean isPcMode() {
+        return mIsPcMode;
     }
 
     public boolean isGestureNav() {
@@ -1648,7 +1667,7 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
     public int getDefaultTaskbarWindowSize() {
         Resources resources = getResources();
 
-        if (isGestureNav() && !mIsNavbarHintEnabled) {
+        if (!mIsPcMode && isGestureNav() && !mIsNavbarHintEnabled) {
             return 0;
         }
 
