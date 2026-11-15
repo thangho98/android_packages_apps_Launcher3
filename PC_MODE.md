@@ -1,8 +1,10 @@
 # J716F native PC mode
 
-Stage (a) changes Launcher3 only. It is active when `Settings.Global.pc_mode_enabled=1`
+Stage (a) changes Launcher3 and the PC entry hook in WMShell. It is active when `Settings.Global.pc_mode_enabled=1`
 on `Display.DEFAULT_DISPLAY`; tablet mode and other displays retain their existing UI.
 WMShell continues to own tasks, captions, resizing, rotation and exit-to-fullscreen.
+On PC entry, Shell activates its default desk; taskbar/All Apps launches explicitly
+request freeform, including restored tasks made fullscreen by a previous PC exit.
 
 ## Stage (a)
 
@@ -47,6 +49,9 @@ After build/flash and the ROM regression suite, check on the device:
    stranded navigation state. Verify mouse and touch input.
 6. Exit via tray and via QS. Home widgets/dock, tablet taskbar, gesture navigation
    and the previous rotation setting must return. Repeat entry/exit twice.
+   On the second entry, launch both a fresh app and an app made fullscreen on exit
+   from Start/All Apps and the taskbar. Both should get captions and a running icon.
+   Check Shell's active desk and the launch options/windowing mode in WM logs.
 7. If an external display is available, confirm its existing desktop/taskbar is
    unchanged. Check large font and RTL for tray overlap and left Start placement.
 8. Capture screenshots and window/insets dumps; inspect Launcher/SystemUI crashes.

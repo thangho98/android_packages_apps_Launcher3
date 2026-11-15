@@ -1224,7 +1224,14 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
 
     @Override
     public ActivityOptionsWrapper getActivityLaunchOptions(View v, @Nullable ItemInfo item) {
-        return makeDefaultActivityOptions(SPLASH_SCREEN_STYLE_UNDEFINED);
+        ActivityOptionsWrapper options = makeDefaultActivityOptions(SPLASH_SCREEN_STYLE_UNDEFINED);
+        if (mIsPcMode) {
+            // Exiting PC mode turns tasks fullscreen. Reopening them from PC Start/taskbar
+            // must request a window, including the startActivityFromRecents path.
+            options.options.setLaunchDisplayId(getDisplayId());
+            options.options.setLaunchWindowingMode(WINDOWING_MODE_FREEFORM);
+        }
+        return options;
     }
 
     private ActivityOptionsWrapper getSingleActivityLaunchOptions(@Nullable ItemInfo item) {
@@ -2297,6 +2304,7 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
     }
 
     private boolean shouldLaunchInDesktop(ItemInfo info) {
+        if (mIsPcMode) return true;
         final Task nonDesktopTask =
                 mControllers.taskbarRecentAppsController.getNonDesktopTask(info);
         if (DisplayController.getInfo(this).isInDesktopFirstMode && nonDesktopTask != null) {
