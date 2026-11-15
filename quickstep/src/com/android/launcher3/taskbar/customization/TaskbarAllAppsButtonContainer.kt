@@ -83,7 +83,12 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
         } else drawable)
         width = spaceNeeded
         height = spaceNeeded
-        setForegroundTint(activityContext.getColor(R.color.all_apps_button_color))
+        setForegroundTint(
+            activityContext.getColor(
+                if (activityContext.isPcMode) android.R.color.system_accent1_200
+                else R.color.all_apps_button_color
+            )
+        )
     }
 
     @SuppressLint("ClickableViewAccessibility")

@@ -51,7 +51,9 @@ Spec: `SPEC-0.7.7-vs-native.md` (app 0.7.7). Only active when `isPcMode()`.
    Show desktop minimizes every running, non-minimized desktop task through
    `IDesktopMode.minimizeDesktopApp`; tapping an icon then unminimizes that window.
    Native All Apps/recents dividers are not added in PC mode.
-4. Tray text/colors. Pending.
+4. Tray (200dp, right-aligned): divider, battery 12sp (`⚡ 84%` while plugged in),
+   two-line `TextClock` (`HH:mm` 13sp, `EEE, dd/MM` 10sp dim -> "Th 7, 15/11"), power
+   glyph 20dp tinted `system_accent1_200`. Start glyph is accent-tinted too.
 5. Running-app state and long-press menu. Pending.
 
 ## Validation and handoff
@@ -99,3 +101,5 @@ Stage (b) device checks (append to the list above):
     divider. Search: Start opens with cursor in the field and the keyboard up. Desktop:
     with 2-3 windows open all minimize and the wallpaper shows; tapping one icon brings
     back only that window. Tooltips on hover; touch targets 44dp.
+12. Tray: divider, "84%" / "⚡ 84%" when charging (plug/unplug updates), clock "HH:mm"
+    over "Th 7, 15/11", accent power button; nothing clipped at large font; Start accent.
