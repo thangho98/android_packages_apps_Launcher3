@@ -605,7 +605,10 @@ public class TaskbarStashController implements TaskbarControllers.LoggableTaskba
      */
     public int getContentHeightToReportToApps() {
         if (mActivity.isPcMode()) {
-            return mIsStashed ? 0 : mUnstashedHeight;
+            // WM and Shell use navigationBars (ignoring visibility) for desktop launch and
+            // maximize bounds. All Apps temporarily stashes the bar; keep its workspace
+            // reservation so an app launched from there cannot extend behind the returning bar.
+            return mUnstashedHeight;
         }
         boolean isTransient = mActivity.isTransientTaskbar();
         if (mActivity.isUserSetupComplete() && (mActivity.isPhoneGestureNavMode() || isTransient)) {
@@ -657,6 +660,9 @@ public class TaskbarStashController implements TaskbarControllers.LoggableTaskba
      * @see android.view.WindowInsets.Type#tappableElement()
      */
     public int getTappableHeightToReportToApps() {
+        if (mActivity.isPcMode() && mIsStashed) {
+            return 0;
+        }
         int contentHeight = getContentHeightToReportToApps();
         return contentHeight <= mStashedHeight ? 0 : contentHeight;
     }

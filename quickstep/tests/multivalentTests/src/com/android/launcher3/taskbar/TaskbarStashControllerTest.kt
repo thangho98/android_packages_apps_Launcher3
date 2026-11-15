@@ -42,6 +42,7 @@ import com.android.launcher3.taskbar.TaskbarStashController.FLAG_IN_STASHED_LAUN
 import com.android.launcher3.taskbar.TaskbarStashController.FLAG_STASHED_DEVICE_LOCKED
 import com.android.launcher3.taskbar.TaskbarStashController.FLAG_STASHED_IME
 import com.android.launcher3.taskbar.TaskbarStashController.FLAG_STASHED_IN_APP_AUTO
+import com.android.launcher3.taskbar.TaskbarStashController.FLAG_STASHED_IN_TASKBAR_ALL_APPS
 import com.android.launcher3.taskbar.TaskbarStashController.FLAG_STASHED_IN_OVERVIEW_FOR_TRANSLUCENT_APP
 import com.android.launcher3.taskbar.TaskbarStashController.FLAG_STASHED_SMALL_SCREEN
 import com.android.launcher3.taskbar.TaskbarStashController.FLAG_STASHED_SYSUI
@@ -390,6 +391,31 @@ class TaskbarStashControllerTest {
     fun testGetContentHeightToReportToApps_pinnedMode_taskbarHeight() {
         assertThat(stashController.contentHeightToReportToApps)
             .isEqualTo(activityContext.deviceProfile.taskbarProfile.height)
+    }
+
+    @Test
+    @TaskbarMode(PINNED)
+    fun pcMode_allAppsKeepsWorkspaceReservationWhileHidingTappableBar() {
+        runOnTaskbarUiThreadSync {
+            activityContext.convertToSpy()
+            doReturn(true).whenever(activityContext).isPcMode
+            val height = activityContext.deviceProfile.taskbarProfile.height
+            stashController.updateStateForFlag(FLAG_IN_APP, true)
+            stashController.applyState(0)
+            assertThat(stashController.contentHeightToReportToApps).isEqualTo(height)
+
+            stashController.updateStateForFlag(FLAG_STASHED_IN_TASKBAR_ALL_APPS, true)
+            stashController.applyState(0)
+            assertThat(stashController.isStashed).isTrue()
+            assertThat(stashController.contentHeightToReportToApps).isEqualTo(height)
+            assertThat(stashController.tappableHeightToReportToApps).isEqualTo(0)
+
+            stashController.updateStateForFlag(FLAG_STASHED_IN_TASKBAR_ALL_APPS, false)
+            stashController.applyState(0)
+            assertThat(stashController.isStashed).isFalse()
+            assertThat(stashController.contentHeightToReportToApps).isEqualTo(height)
+            assertThat(stashController.tappableHeightToReportToApps).isEqualTo(height)
+        }
     }
 
     @Test
