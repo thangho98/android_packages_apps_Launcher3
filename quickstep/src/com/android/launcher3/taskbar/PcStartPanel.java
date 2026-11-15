@@ -23,6 +23,7 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.WindowMetrics;
@@ -55,6 +56,7 @@ import java.util.Locale;
 public final class PcStartPanel extends AbstractFloatingView {
     private static final int MAX_WIDTH_DP = 380;
     private static final int MAX_HEIGHT_DP = 460;
+    private static final int MIN_HEIGHT_DP = 200;
     private static final float MAX_WIDTH_FRACTION = 0.45f;
     private static final float MAX_HEIGHT_FRACTION = 0.85f;
     private static final int COLUMNS = 4;
@@ -68,6 +70,10 @@ public final class PcStartPanel extends AbstractFloatingView {
     private final LinearLayout mContent;
     private boolean mShowAll;
     private boolean mShowImeOnFocus;
+    private int mBaseHeight;
+    private int mScreenHeight;
+    private int mStatusBar;
+    private final ViewTreeObserver.OnGlobalLayoutListener mFollowIme = this::followIme;
 
     /** An app row; model icons are used when available, otherwise the activity icon. */
     private static final class Entry {
@@ -210,9 +216,30 @@ public final class PcStartPanel extends AbstractFloatingView {
         lp.gravity = Gravity.BOTTOM | Gravity.LEFT;
         lp.bottomMargin = bar;
         lp.ignoreInsets = true;
+        mBaseHeight = height;
+        mScreenHeight = bounds.height();
+        mStatusBar = statusBar;
         mIsOpen = true;
         mOverlay.getDragLayer().addView(this, lp);
+        // Sit above the keyboard instead of under it (the search results would be hidden).
+        getViewTreeObserver().addOnGlobalLayoutListener(mFollowIme);
         requestFocus();
+    }
+
+    private void followIme() {
+        WindowInsets insets = getRootWindowInsets();
+        if (insets == null || !(getLayoutParams() instanceof BaseDragLayer.LayoutParams lp)) {
+            return;
+        }
+        int bottom = Math.max(mUi.dp(PcModeUtils.BAR_HEIGHT_DP),
+                insets.getInsets(WindowInsets.Type.ime()).bottom);
+        int height = Math.max(mUi.dp(MIN_HEIGHT_DP),
+                Math.min(mBaseHeight, mScreenHeight - mStatusBar - bottom));
+        if (lp.bottomMargin != bottom || lp.height != height) {
+            lp.bottomMargin = bottom;
+            lp.height = height;
+            setLayoutParams(lp);
+        }
     }
 
     private List<Entry> loadApps() {
@@ -466,6 +493,7 @@ public final class PcStartPanel extends AbstractFloatingView {
         if (dispatcher != null) {
             dispatcher.unregisterOnBackInvokedCallback(this);
         }
+        getViewTreeObserver().removeOnGlobalLayoutListener(mFollowIme);
         super.onDetachedFromWindow();
     }
 
